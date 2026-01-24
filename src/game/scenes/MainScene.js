@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { gridToScreen, screenToGrid, getDepth, TILE_WIDTH, TILE_HEIGHT } from '../../utils/isometric.js'
+import { gridToScreen, screenToGrid, getDepth, TILE_WIDTH, TILE_HEIGHT, CITY_Y_OFFSET, UNIT_Y_OFFSET } from '../../utils/isometric.js'
 import { PLAYER_COLORS, UNIT_STATS } from '../config/unitTypes.js'
 import gameState from '../../state/GameState.js'
 import mapManager from '../systems/MapManager.js'
@@ -106,7 +106,7 @@ class MainScene extends Phaser.Scene {
 
     this.drawCity(graphics, city.getColor())
 
-    graphics.setPosition(pos.x, pos.y - 8)
+    graphics.setPosition(pos.x, pos.y - CITY_Y_OFFSET)
     graphics.setDepth(getDepth(city.x, city.y, 1))
 
     city.sprite = graphics
@@ -147,7 +147,7 @@ class MainScene extends Phaser.Scene {
 
     this.drawUnit(graphics, unit)
 
-    graphics.setPosition(pos.x, pos.y - 4)
+    graphics.setPosition(pos.x, pos.y - UNIT_Y_OFFSET)
     graphics.setDepth(getDepth(unit.x, unit.y, 2))
 
     unit.sprite = graphics
@@ -242,13 +242,11 @@ class MainScene extends Phaser.Scene {
 
   handleClick(pointer) {
     const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
-    const gridPos = screenToGrid(worldPoint.x, worldPoint.y)
+    // Offset to account for visual offset of cities/units drawn above their grid position
+    const gridPos = screenToGrid(worldPoint.x, worldPoint.y + CITY_Y_OFFSET)
 
-    console.log('Click at grid:', gridPos.x, gridPos.y)
-    console.log('Current player:', gameState.currentPlayer)
 
     if (!gameState.isValidPosition(gridPos.x, gridPos.y)) {
-      console.log('Invalid position')
       gameState.clearSelection()
       this.clearHighlights()
       return
@@ -257,8 +255,6 @@ class MainScene extends Phaser.Scene {
     const clickedUnit = gameState.getUnitAt(gridPos.x, gridPos.y)
     const clickedCity = gameState.getCityAt(gridPos.x, gridPos.y)
     const callbacks = getCallbacks()
-    console.log('Clicked city:', clickedCity, 'owner:', clickedCity?.owner)
-    console.log('Callbacks:', callbacks)
 
     // If we have a selected unit, try to perform an action
     if (gameState.selectedUnit) {
@@ -292,10 +288,8 @@ class MainScene extends Phaser.Scene {
 
     // If clicking on own city, select it (for production)
     if (clickedCity && clickedCity.owner === gameState.currentPlayer && !gameState.getUnitAt(clickedCity.x, clickedCity.y)) {
-      console.log('City selection triggered!')
       gameState.setSelectedCity(clickedCity)
       if (callbacks.onCitySelected) {
-        console.log('Calling onCitySelected callback')
         callbacks.onCitySelected(clickedCity)
       }
       return

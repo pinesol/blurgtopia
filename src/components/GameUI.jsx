@@ -17,6 +17,10 @@ const styles = {
   gameContainer: {
     width: '100%',
     height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    zIndex: 1,
   },
   uiOverlay: {
     position: 'absolute',
@@ -39,6 +43,7 @@ const styles = {
     fontSize: '18px',
     fontWeight: 'bold',
     zIndex: 100,
+    pointerEvents: 'none',
   },
   playerA: {
     color: '#4169e1',
